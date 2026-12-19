@@ -30,6 +30,8 @@ private:
 public:
     ReservationManager();
 
+    double calculatePrice(double base, TravelClass type) const;
+
     void restore(const Reservation& r);
 
     const std::vector<Reservation>& all() const {
