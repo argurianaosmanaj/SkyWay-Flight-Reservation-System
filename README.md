@@ -2,7 +2,7 @@
 
 SkyWay is a C++17 console application for managing flights, passengers, and ticket reservations. Group 30 is developing it for **Basic Software Tools (Veglat bazë softuerike)** at the Faculty of Electrical and Computer Engineering (FIEK), University of Prishtina “Hasan Prishtina”.
 
-**Project status — In development.** The initial menu is available. The team is integrating the modules below through pull requests. Some menu options may still display only their titles.
+**Project status — In development.** Options 3, 4 and 5 run a reservation demo. Options 1, 2, 6 and 7 are pending integration.
 
 ## Run locally
 
@@ -14,16 +14,21 @@ Set-Location SkyWay-Flight-Reservation-System
 g++ --version
 ```
 
-### Initial menu
+### Reservation demo
 
-While the menu is still standalone, compile it from the project root.
+From the project root, compile the menu with the reservation module.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra main.cpp -o SkyWay.exe
+g++ -std=c++17 -Wall -Wextra main.cpp src/Reservation.cpp -o SkyWay.exe
 .\SkyWay.exe
 ```
 
-Enter a number from 1 to 7 to select an option. Enter 0 to exit.
+The demo uses passenger 1 and flight 101 from Prishtina to Vienna with one seat and an €80 base fare. It keeps bookings in memory until you exit.
+
+1. Choose 3, then 2 for Business. Confirm with 1. The first ticket should show ID 1001 and €120.
+2. Choose 5 and enter 1001 to view the ticket. Choosing 3 again should report a full flight.
+3. Choose 4, enter 1001 and confirm with 1. You can now book again. The next ID is 1002.
+4. Choose 0 to exit. No files in `data/` are changed.
 
 ### Full application
 
