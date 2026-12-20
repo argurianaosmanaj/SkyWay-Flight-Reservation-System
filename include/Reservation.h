@@ -1,8 +1,6 @@
 #pragma once
 
 #include <vector>
-#include "Flight.h"
-#include "Passenger.h"
 
 // Available travel classes
 enum class TravelClass {
@@ -26,11 +24,16 @@ class ReservationManager {
 private:
     std::vector<Reservation> reservations;
     int nextReservationID;
+    Reservation* find(int id);
 
 public:
     ReservationManager();
 
     double calculatePrice(double base, TravelClass type) const;
+
+    int bookFlight(int passengerID, int flightID, double base, TravelClass type);
+    bool cancelReservation(int id);
+    void displayTicket(int id);
 
     void restore(const Reservation& r);
 
