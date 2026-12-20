@@ -30,6 +30,17 @@ The demo uses passenger 1 and flight 101 from Prishtina to Vienna with one seat 
 3. Choose 4, enter 1001 and confirm with 1. You can now book again. The next ID is 1002.
 4. Choose 0 to exit. No files in `data/` are changed.
 
+### Test reservations independently
+
+Run these commands from the project root. The test uses in-memory records and checks fares, invalid bookings, cancellation, and ID assignment after restoring records.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra tests/test_reservation.cpp src/Reservation.cpp -o TestReservation.exe
+.\TestReservation.exe
+```
+
+A successful run prints `Reservation tests passed.`
+
 ### Full application
 
 Once all modules are integrated, compile the source files together. Start the program from the project root so it can find the `data/` directory.
