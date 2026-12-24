@@ -23,6 +23,28 @@ void displayMenu() {
     cout << "Demo: options 3, 4, 5 and 0. Data resets on exit.\n";
 }
 
+// The demo has one route until flight records are available.
+const char demoRoute[] = "Prishtina to Vienna";
+
+bool checkReservation(const ReservationManager& manager, int id) {
+    for (const auto& r : manager.all()) {
+        if (r.reservationID == id) {
+            if (r.active) return true;
+            cout << "Cancelled ticket.\n";
+            return false;
+        }
+    }
+    cout << "Reservation not found.\n";
+    return false;
+}
+
+bool showDemoTicket(ReservationManager& manager, int id) {
+    if (!checkReservation(manager, id)) return false;
+    manager.displayTicket(id);
+    cout << "Route: " << demoRoute << '\n';
+    return true;
+}
+
 // Temporary example until the flight and passenger modules are integrated.
 void bookDemo(ReservationManager& manager) {
     for (const auto& r : manager.all()) {
@@ -32,7 +54,7 @@ void bookDemo(ReservationManager& manager) {
         }
     }
 
-    cout << "Prishtina to Vienna | Flight 101 | Passenger 1 | One seat\n";
+    cout << demoRoute << " | Flight 101 | Passenger 1 | One seat\n";
     int choice = number<int>("1 Economy | 2 Business | 3 First Class: ", 1, 3);
     TravelClass type = static_cast<TravelClass>(choice);
     double base = 80.0;
@@ -44,7 +66,7 @@ void bookDemo(ReservationManager& manager) {
 
     int id = manager.bookFlight(1, 101, base, type);
     if (id < 0) cout << "Booking failed.\n";
-    else manager.displayTicket(id);
+    else showDemoTicket(manager, id);
 }
 
 int main() {
@@ -60,6 +82,7 @@ int main() {
                     break;
                 case 4: {
                     int id = number<int>("Reservation ID: ", 1, 999999999);
+                    if (!showDemoTicket(manager, id)) break;
                     if (number<int>("Cancel? 1 Yes | 0 No: ", 0, 1) == 0) break;
                     if (manager.cancelReservation(id))
                         cout << "Reservation cancelled.\n";
@@ -68,7 +91,7 @@ int main() {
                     break;
                 }
                 case 5:
-                    manager.displayTicket(number<int>("Reservation ID: ", 1, 999999999));
+                    showDemoTicket(manager, number<int>("Reservation ID: ", 1, 999999999));
                     break;
                 case 0:
                     cout << "Thank you for choosing SkyWay!\n";
