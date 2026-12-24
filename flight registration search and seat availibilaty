@@ -1,0 +1,235 @@
+#include <cctype>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+string field(const string& prompt) {
+    string s;
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, s)) throw runtime_error("Hyrja u mbyll");
+        if (s.find_first_not_of(" \t") != string::npos) return s;
+        cout << "Fusha eshte e zbrazet. Provo perseri." << endl;
+    }
+}
+
+template<typename T>
+T number(const string& prompt, T low, T high) {
+    while (true) {
+        istringstream line(field(prompt));
+        T value;
+        char extra;
+        if (line >> value && !(line >> extra) && value >= low && value <= high)
+            return value;
+        cout << "Shkruaj nje numer nga " << low << " deri ne " << high << endl;
+    }
+}
+
+struct Flight {
+    int flightID;
+    string origin;
+    string destination;
+    string departure;
+    int totalSeats;
+    int availableSeats;
+    double basePrice;
+};
+
+class FlightManager {
+private:
+    vector<Flight> flights;
+    int nextFlightID;
+    Flight* find(int id);
+
+public:
+    FlightManager();
+
+    int addFlight(const string& origin, const string& destination,
+                  const string& departure, int seats, double price);
+
+    const Flight* searchByID(int id) const;
+    vector<Flight> searchByDestination(const string& text) const;
+    vector<Flight> availableFlights() const;
+
+    bool hasSeats(int id) const;
+    bool reserveSeat(int id);
+    bool releaseSeat(int id);
+
+    void restore(const Flight& f);
+
+    const vector<Flight>& all() const {
+        return flights;
+    }
+};
+
+bool validDeparture(const string& text);
+void displayFlights(const vector<Flight>& list);
+
+void manageFlights(FlightManager& manager);
+
+static string lower(string text) {
+    for (char& c : text) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+FlightManager::FlightManager() {
+    nextFlightID = 101;
+}
+
+Flight* FlightManager::find(int id) {
+    for (auto& f : flights)
+        if (f.flightID == id) return &f;
+    return nullptr;
+}
+
+void FlightManager::restore(const Flight& f) {
+    flights.push_back(f);
+
+    if (f.flightID >= nextFlightID) {
+        nextFlightID = f.flightID + 1;
+    }
+}
+
+int FlightManager::addFlight(const string& origin, const string& destination,
+                             const string& departure, int seats, double price) {
+    if (origin.empty() || destination.empty() || lower(origin) == lower(destination) ||
+        !validDeparture(departure) || seats <= 0 || price <= 0) return -1;
+
+    int id = nextFlightID++;
+    flights.push_back({id, origin, destination, departure, seats, seats, price});
+    return id;
+}
+
+const Flight* FlightManager::searchByID(int id) const {
+    for (const auto& f : flights)
+        if (f.flightID == id) return &f;
+    return nullptr;
+}
+
+vector<Flight> FlightManager::searchByDestination(const string& text) const {
+    vector<Flight> result;
+    for (const auto& f : flights)
+        if (lower(f.destination).find(lower(text)) != string::npos) result.push_back(f);
+    return result;
+}
+
+vector<Flight> FlightManager::availableFlights() const {
+    vector<Flight> result;
+    for (const auto& f : flights)
+        if (f.availableSeats > 0) result.push_back(f);
+    return result;
+}
+
+bool FlightManager::hasSeats(int id) const {
+    const Flight* f = searchByID(id);
+    return f && f->availableSeats > 0;
+}
+
+bool FlightManager::reserveSeat(int id) {
+    Flight* f = find(id);
+    if (!f || f->availableSeats <= 0) return false;
+    f->availableSeats--;
+    return true;
+}
+
+bool FlightManager::releaseSeat(int id) {
+    Flight* f = find(id);
+    if (!f || f->availableSeats >= f->totalSeats) return false;
+    f->availableSeats++;
+    return true;
+}
+
+bool validDeparture(const string& text) {
+    const string format = "0000-00-00 00:00";
+    if (text.size() != format.size()) return false;
+    for (size_t i = 0; i < text.size(); i++) {
+        if (format[i] == '0') {
+            if (!isdigit(static_cast<unsigned char>(text[i]))) return false;
+        } else if (text[i] != format[i]) {
+            return false;
+        }
+    }
+
+    int year = stoi(text.substr(0, 4));
+    int month = stoi(text.substr(5, 2));
+    int day = stoi(text.substr(8, 2));
+    int hour = stoi(text.substr(11, 2));
+    int minute = stoi(text.substr(14, 2));
+    if (month < 1 || month > 12 || hour > 23 || minute > 59) return false;
+
+    int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) days[1] = 29;
+    return day >= 1 && day <= days[month - 1];
+}
+
+void displayFlights(const vector<Flight>& list) {
+    if (list.empty()) {
+        cout << "Nuk u gjet asnje fluturim." << endl;
+        return;
+    }
+    for (const auto& f : list) {
+        cout << f.flightID << " | " << f.origin << " - " << f.destination
+             << " | " << f.departure
+             << " | Ulese te lira: " << f.availableSeats << "/" << f.totalSeats
+             << " | " << fixed << setprecision(2) << f.basePrice << " EUR" << endl;
+    }
+}
+
+static void registerFlight(FlightManager& manager) {
+    string origin = field("Nisja nga: ");
+    string destination = field("Destinacioni: ");
+    string departure = field("Data dhe ora (VVVV-MM-DD OO:MM): ");
+    while (!validDeparture(departure)) {
+        cout << "Data ose ora nuk eshte e sakte. Provo perseri." << endl;
+        departure = field("Data dhe ora (VVVV-MM-DD OO:MM): ");
+    }
+    int seats = number<int>("Numri i uleseve: ", 1, 1000);
+    double price = number<double>("Cmimi baze ne EUR: ", 1, 100000);
+
+    int id = manager.addFlight(origin, destination, departure, seats, price);
+    if (id < 0) cout << "Fluturimi nuk u shtua. Nisja dhe destinacioni duhet te jene te ndryshme." << endl;
+    else cout << "Fluturimi u shtua me ID " << id << "." << endl;
+}
+
+void manageFlights(FlightManager& manager) {
+    while (true) {
+        cout << "\n1 Shto fluturim | 2 Shfaq fluturimet | 3 Kerko sipas ID | "
+             << "4 Kerko sipas destinacionit | 0 Kthehu" << endl;
+        int choice = number<int>("Zgjedhja: ", 0, 4);
+
+        if (choice == 0) return;
+        if (choice == 1) registerFlight(manager);
+        if (choice == 2) displayFlights(manager.all());
+        if (choice == 3) {
+            const Flight* f = manager.searchByID(number<int>("ID e fluturimit: ", 1, 999999999));
+            if (f) displayFlights({*f});
+            else cout << "Fluturimi nuk u gjet." << endl;
+        }
+        if (choice == 4) displayFlights(manager.searchByDestination(field("Destinacioni: ")));
+    }
+}
+
+int main() {
+    FlightManager manager;
+    try {
+        while (true) {
+            cout << "\n---- SKYWAY: FLUTURIMET ----" << endl;
+            cout << "1. Menaxho fluturimet" << endl;
+            cout << "2. Fluturimet me ulese te lira" << endl;
+            cout << "0. Dil" << endl;
+            int choice = number<int>("Zgjedhja: ", 0, 2);
+
+            if (choice == 0) break;
+            if (choice == 1) manageFlights(manager);
+            if (choice == 2) displayFlights(manager.availableFlights());
+        }
+    } catch (const runtime_error&) {
+        return 1;
+    }
+    return 0;
+}
