@@ -2,7 +2,7 @@
 
 SkyWay is a C++17 console application for managing flights, passengers, and ticket reservations. Group 30 is developing it for **Basic Software Tools (Veglat bazë softuerike)** at the Faculty of Electrical and Computer Engineering (FIEK), University of Prishtina “Hasan Prishtina”.
 
-**Project status — In development.** Options 3, 4 and 5 run a reservation demo. Options 1, 2, 6 and 7 are pending integration.
+Run the integrated menu from the project root. Use fictional data. Option 0 saves records to the three text files in `data/`. Keep this directory in place.
 
 ## Run locally
 
@@ -11,24 +11,18 @@ Install Git and a C++17 compiler such as GCC with `g++`. The commands below use 
 ```powershell
 git clone https://github.com/argurianaosmanaj/SkyWay-Flight-Reservation-System.git
 Set-Location SkyWay-Flight-Reservation-System
+git switch integration/skyway-menu
 g++ --version
 ```
 
-### Reservation demo
+### Full application
 
-From the project root, compile the menu with the reservation module.
+Compile the source files together. Start the program from the project root so it can find the `data/` directory.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra main.cpp src/Reservation.cpp -o SkyWay.exe
+g++ -std=c++17 -Wall -Wextra main.cpp src/Flight.cpp src/Passenger.cpp src/Reservation.cpp src/Reports.cpp src/FileManager.cpp -o SkyWay.exe
 .\SkyWay.exe
 ```
-
-The demo uses passenger 1 and flight 101 from Prishtina to Vienna with one seat and an €80 base fare. It keeps bookings in memory until you exit.
-
-1. Choose 3, then 2 for Business. Confirm with 1. The first ticket should show ID 1001 and €120.
-2. Choose 5 and enter 1001 to view the ticket. Choosing 3 again should report a full flight.
-3. Choose 4, enter 1001 and confirm with 1. You can now book again. The next ID is 1002.
-4. Choose 0 to exit. No files in `data/` are changed.
 
 ### Test reservations independently
 
@@ -41,16 +35,7 @@ g++ -std=c++17 -Wall -Wextra tests/test_reservation.cpp src/Reservation.cpp -o T
 
 A successful run prints `Reservation tests passed.`
 
-### Full application
-
-Once all modules are integrated, compile the source files together. Start the program from the project root so it can find the `data/` directory.
-
-```powershell
-g++ -std=c++17 -Wall -Wextra main.cpp src/Flight.cpp src/Passenger.cpp src/Reservation.cpp src/Reports.cpp src/FileManager.cpp -o SkyWay.exe
-.\SkyWay.exe
-```
-
-## Planned menu
+## Menu
 
 | Option | Action | Result |
 | --- | --- | --- |
@@ -65,7 +50,7 @@ g++ -std=c++17 -Wall -Wextra main.cpp src/Flight.cpp src/Passenger.cpp src/Reser
 
 ## Example booking and test
 
-Use fictional passenger details for testing. With an empty dataset, add a flight from Prishtina to Vienna with **one seat** and a base fare of **€80**. Register a passenger and note both IDs.
+Use fictional passenger details for testing. With an empty dataset, add a flight from Prishtina to Vienna with **one seat** and a base fare of **€80**. Register a passenger and note both IDs. Choose 3 in each submenu to add a record, then 0 to go back.
 
 | Travel class | Fare multiplier | Ticket price |
 | --- | ---: | ---: |
@@ -73,7 +58,7 @@ Use fictional passenger details for testing. With an empty dataset, add a flight
 | Business | 1.5× | €120.00 |
 | First Class | 2× | €160.00 |
 
-After integration, use this sequence to check that the modules work together.
+Use this sequence to check that the modules work together.
 
 1. Book Business using option 3. Confirm the €120 fare and note the reservation ID.
 2. Open the ticket with option 5. Check that the flight disappears from option 6 because the last seat is taken.
